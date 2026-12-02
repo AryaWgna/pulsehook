@@ -94,6 +94,57 @@ npm run check
 
 ---
 
+## Exposing Online with Cloudflare Tunnel (Zero Cost HTTPS)
+
+You can expose your local self-hosted PulseHook instance over HTTPS (so real external webhooks from GitHub, Discord, Stripe, or Midtrans can reach `/hooks/{token}`) using **Cloudflare Tunnel** (`cloudflared`) with zero hosting fees.
+
+### Option A: Quick Tunnel (Instant Public HTTPS URL)
+
+1. Make sure `cloudflared` is installed (or download from [cloudflare/cloudflared](https://github.com/cloudflare/cloudflared/releases/latest)).
+2. Run the all-in-one helper script from the project root:
+
+```powershell
+.\scripts\start-online.ps1
+```
+
+Or run manually in separate terminals:
+
+```powershell
+# Terminal 1 — Web server
+cargo run -- serve
+
+# Terminal 2 — Queue worker
+cargo run --quiet -- queue:work --sleep=3
+
+# Terminal 3 — Uptime scheduler (checks due monitors every minute)
+cargo run --quiet -- schedule:work
+
+# Terminal 4 — Cloudflare Quick Tunnel
+cloudflared tunnel --url http://127.0.0.1:8000
+```
+
+3. Copy the generated `https://<random>.trycloudflare.com` URL and optionally update `APP_URL` in `.env` (then restart `serve`) so Webhook Catcher URLs in the UI automatically use your public HTTPS domain.
+
+### Option B: Permanent Custom Domain (`pulsehook.arya-wiguna.my.id`) via Named Tunnel
+
+If your domain (`arya-wiguna.my.id`) uses Cloudflare DNS, you can bind a permanent HTTPS subdomain to a machine/mini-PC/VPS running PulseHook:
+
+```powershell
+# 1. Authenticate with your Cloudflare account
+cloudflared tunnel login
+
+# 2. Create a named tunnel
+cloudflared tunnel create pulsehook
+
+# 3. Map subdomain DNS automatically
+cloudflared tunnel route dns pulsehook pulsehook.arya-wiguna.my.id
+
+# 4. Update APP_URL in .env to https://pulsehook.arya-wiguna.my.id, then run:
+cloudflared tunnel run --url http://127.0.0.1:8000 pulsehook
+```
+
+---
+
 ## Self-Hosting with Docker Compose
 
 PulseHook ships with a multi-stage `Dockerfile` and `docker-compose.yml` running three lightweight services (`pulsehook` web server, `worker` queue consumer, and `scheduler` cron runner) sharing a persistent SQLite volume:
