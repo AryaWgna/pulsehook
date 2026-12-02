@@ -1,0 +1,65 @@
+services:
+    pulsehook:
+        build: .
+        container_name: pulsehook-web
+        restart: unless-stopped
+        ports:
+            - '8000:8000'
+        environment:
+            APP_NAME: PulseHook
+            APP_ENV: production
+            APP_DEBUG: 'false'
+            APP_URL: ${APP_URL:-http://localhost:8000}
+            APP_KEY: ${APP_KEY:?Set APP_KEY via `laravel key:generate` or `openssl rand -base64 32`}
+            DB_CONNECTION: sqlite
+            DATABASE_URL: sqlite://storage/app/database.sqlite?mode=rwc
+            QUEUE_CONNECTION: database
+            SESSION_DRIVER: database
+            CACHE_STORE: database
+            RUN_BACKGROUND_WORKERS: 'false'
+            SEED_DEMO: 'true'
+        volumes:
+            - pulsehook_data:/app/storage/app
+
+    worker:
+        build: .
+        container_name: pulsehook-worker
+        restart: unless-stopped
+        depends_on:
+            - pulsehook
+        command: ['pulsehook', 'queue:work', '--sleep=3', '--tries=3']
+        environment:
+            APP_NAME: PulseHook
+            APP_ENV: production
+            APP_DEBUG: 'false'
+            APP_URL: ${APP_URL:-http://localhost:8000}
+            APP_KEY: ${APP_KEY:?Set APP_KEY}
+            DB_CONNECTION: sqlite
+            DATABASE_URL: sqlite://storage/app/database.sqlite?mode=rwc
+            QUEUE_CONNECTION: database
+            CACHE_STORE: database
+        volumes:
+            - pulsehook_data:/app/storage/app
+
+    scheduler:
+        build: .
+        container_name: pulsehook-scheduler
+        restart: unless-stopped
+        depends_on:
+            - pulsehook
+        command: ['pulsehook', 'schedule:work']
+        environment:
+            APP_NAME: PulseHook
+            APP_ENV: production
+            APP_DEBUG: 'false'
+            APP_URL: ${APP_URL:-http://localhost:8000}
+            APP_KEY: ${APP_KEY:?Set APP_KEY}
+            DB_CONNECTION: sqlite
+            DATABASE_URL: sqlite://storage/app/database.sqlite?mode=rwc
+            QUEUE_CONNECTION: database
+            CACHE_STORE: database
+        volumes:
+            - pulsehook_data:/app/storage/app
+
+volumes:
+    pulsehook_data:

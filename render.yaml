@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: pulsehook
+    runtime: docker
+    region: singapore
+    plan: free
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: PulseHook
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: DB_CONNECTION
+        value: sqlite
+      - key: DATABASE_URL
+        value: sqlite://storage/app/database.sqlite?mode=rwc
+      - key: SEED_DEMO
+        value: "true"
+      - key: RUN_BACKGROUND_WORKERS
+        value: "true"

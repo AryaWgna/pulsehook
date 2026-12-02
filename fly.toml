@@ -1,0 +1,41 @@
+app = "pulsehook-arya"
+primary_region = "sin"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  APP_NAME = "PulseHook"
+  APP_ENV = "production"
+  APP_DEBUG = "false"
+  PORT = "8000"
+  DB_CONNECTION = "sqlite"
+  DATABASE_URL = "sqlite://storage/app/database.sqlite?mode=rwc"
+  QUEUE_CONNECTION = "database"
+  SESSION_DRIVER = "database"
+  CACHE_STORE = "database"
+  SEED_DEMO = "true"
+  RUN_BACKGROUND_WORKERS = "true"
+
+[mounts]
+  source = "pulsehook_data"
+  destination = "/app/storage/app"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "15s"
+    method = "GET"
+    path = "/up"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
