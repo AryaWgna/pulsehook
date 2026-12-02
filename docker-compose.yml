@@ -27,7 +27,7 @@ services:
         restart: unless-stopped
         depends_on:
             - pulsehook
-        command: ['pulsehook', 'queue:work', '--sleep=3', '--tries=3']
+        command: ['pulsehook', 'queue:work', '--sleep=3']
         environment:
             APP_NAME: PulseHook
             APP_ENV: production

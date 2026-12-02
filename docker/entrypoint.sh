@@ -15,7 +15,7 @@ if [ "${SEED_DEMO:-false}" = "true" ]; then
 fi
 
 if [ "${RUN_BACKGROUND_WORKERS:-true}" = "true" ]; then
-    pulsehook queue:work --sleep=5 --tries=3 &
+    pulsehook queue:work --sleep=5 &
     pulsehook schedule:work &
 fi
 
