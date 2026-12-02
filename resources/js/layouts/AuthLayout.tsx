@@ -17,8 +17,8 @@ export default function AuthLayout({ title, description, footer, children }: Pro
             <Brand
                 href="/"
                 name={name}
-                logo={<span className="font-semibold">{name.charAt(0)}</span>}
-                logoClassName="bg-accent text-accent-foreground"
+                logo={<span className="size-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />}
+                logoClassName="bg-zinc-900 text-white dark:bg-zinc-800"
             />
 
             <div className="w-full max-w-sm">
